@@ -30,3 +30,6 @@ build/
 
 # Local tool state (Claude Code settings hold machine-specific paths)
 .claude/
+
+# Scratch output
+*.diff
