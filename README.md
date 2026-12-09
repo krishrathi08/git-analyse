@@ -1,5 +1,7 @@
 # CodeReviewer
 
+[![CI](https://github.com/prakharDvedi/git-analyse/actions/workflows/ci.yml/badge.svg)](https://github.com/prakharDvedi/git-analyse/actions/workflows/ci.yml)
+
 Paste a GitHub repository URL and get a structured engineering review across architecture, security, code quality, and testing.
 
 ## What It Does
@@ -209,6 +211,7 @@ Notes:
 | POST | `/auth/register` | Register a user |
 | POST | `/auth/login` | Login and get JWT |
 | GET | `/auth/me` | Current authenticated user |
+| GET | `/health` | Liveness check |
 | POST | `/review/tree` | Fetch repo tree preview |
 | POST | `/review/file` | Fetch one file content |
 | POST | `/analyze` | Run full analysis and persist report |
@@ -239,8 +242,10 @@ git-analyse/
 |   |-- schemas/
 |   `-- services/
 |-- frontend/
+|-- tests/                 offline pytest suite
 |-- requirements.txt
-|-- PROJECT_DOCUMENTATION.md
+|-- requirements-dev.txt   pytest, httpx, ruff
+|-- .env.example
 `-- README.md
 ```
 
