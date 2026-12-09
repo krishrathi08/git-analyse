@@ -252,11 +252,22 @@ git-analyse/
 - findings are better grounded now, but still partly LLM-dependent
 - SQLite is still dev-only
 
+## Testing
+
+The test suite runs fully offline: no GitHub, LLM or Langfuse calls (the LLM is stubbed and the API runs against in-memory SQLite).
+
+```powershell
+pip install -r requirements-dev.txt
+ruff check .
+pytest
+```
+
+Covered: GitHub URL parsing, the production `JWT_SECRET` guard, password hashing and JWT expiry/forgery, the register/login/me API, agent routing, the repo tools, the schema-validated LLM retry loop, and the deterministic scoring in the synthesizer.
+
 ## CI
 
-GitHub Actions runs three checks on push / pull request:
+GitHub Actions runs three jobs on push to `main` and on every pull request:
 
-- backend dependency install + Python compile/import validation
-- frontend dependency install + production build
+- backend: install, compile, `ruff check`, import check, `pytest`
+- frontend: dependency install + production build
 - Docker image builds for backend and frontend
-
