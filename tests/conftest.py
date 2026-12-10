@@ -4,8 +4,6 @@ import os
 # Must be set before any app module is imported (settings are cached at import).
 os.environ.setdefault("ENVIRONMENT", "dev")
 os.environ.setdefault("DATABASE_URL", "sqlite:///./test_gitanalyse.db")
-# @observe would otherwise build a keyless client that tries to export spans to Langfuse Cloud.
-os.environ["LANGFUSE_TRACING_ENABLED"] = "false"
 for key in ("LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "GITHUB_TOKEN", "HF_TOKEN"):
     os.environ[key] = ""
 
