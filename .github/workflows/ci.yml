@@ -29,8 +29,14 @@ jobs:
       - name: Compile backend
         run: python -m compileall app
 
+      - name: Lint (ruff)
+        run: ruff check .
+
       - name: Import app
         run: python -c "import app.main"
+
+      - name: Run tests
+        run: pytest
 
   frontend:
     runs-on: ubuntu-latest
