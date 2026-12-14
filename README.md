@@ -1,6 +1,6 @@
 # CodeReviewer
 
-[![CI](https://github.com/prakharDvedi/git-analyse/actions/workflows/ci.yml/badge.svg)](https://github.com/prakharDvedi/git-analyse/actions/workflows/ci.yml)
+[![CI](https://github.com/krishrathi08/git-analyse/actions/workflows/ci.yml/badge.svg)](https://github.com/krishrathi08/git-analyse/actions/workflows/ci.yml)
 
 Paste a GitHub repository URL and get a structured engineering review across architecture, security, code quality, and testing.
 
