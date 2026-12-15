@@ -1,5 +1,7 @@
 # CodeReviewer
 
+[![CI](https://github.com/krishrathi08/git-analyse/actions/workflows/ci.yml/badge.svg)](https://github.com/krishrathi08/git-analyse/actions/workflows/ci.yml)
+
 Paste a GitHub repository URL and get a structured engineering review across architecture, security, code quality, and testing.
 
 ## What It Does
@@ -137,27 +139,27 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Create `.env` at repo root and set at minimum:
+Create your `.env` from the template and fill in what you need:
 
-```env
-JWT_SECRET=replace-with-a-long-random-secret
-JWT_ALGORITHM=HS256
-ACCESS_TOKEN_EXP_MINUTES=60
-DATABASE_URL=sqlite:///./codereviewer.db
-APP_NAME=CodeReviewer
-
-GITHUB_TOKEN=your_github_token
-
-LANGFUSE_PUBLIC_KEY=your_langfuse_public_key
-LANGFUSE_SECRET_KEY=your_langfuse_secret_key
-LANGFUSE_HOST=https://cloud.langfuse.com
-
-LLM_PROVIDER=huggingface
-LLM_MODEL=deepseek-ai/DeepSeek-V3-0324:novita
-HF_TOKEN=your_huggingface_token
-LLM_TEMPERATURE=0.2
-LLM_MAX_TOKENS=1024
+```powershell
+Copy-Item .env.example .env
 ```
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `JWT_SECRET` | Yes outside dev | `dev-insecure-change-me` | Signs access tokens. The app refuses to start with the default when `ENVIRONMENT` is not `dev` |
+| `ENVIRONMENT` | No | `dev` | `dev` or anything else (enables the JWT secret guard) |
+| `JWT_ALGORITHM` / `ACCESS_TOKEN_EXP_MINUTES` | No | `HS256` / `60` | Token settings |
+| `DATABASE_URL` | No | `sqlite:///./gitanalyse.db` | SQLAlchemy URL |
+| `GITHUB_TOKEN` | Recommended | - | Raises the GitHub API rate limit |
+| `LLM_PROVIDER` | No | `ollama` | `ollama` or `huggingface` |
+| `LLM_MODEL` | No | `qwen2.5-coder:14b` | Default model for every agent |
+| `LLM_MODEL_STRUCTURE` / `_SECURITY` / `_QUALITY` / `_TESTING` / `_SYNTHESIZER` | No | - | Per-agent model overrides |
+| `OLLAMA_BASE_URL` | With Ollama | `http://127.0.0.1:11434` | Local Ollama endpoint |
+| `HF_TOKEN` | With Hugging Face | - | Hugging Face router token |
+| `LLM_TEMPERATURE` / `LLM_MAX_TOKENS` | No | `0.2` / `1024` | Generation settings |
+| `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` / `LANGFUSE_HOST` | No | - / - / `https://cloud.langfuse.com` | Optional tracing |
+| `NEXT_PUBLIC_API_URL` (frontend) | No | `http://127.0.0.1:8000` | Backend URL used by the Next.js app |
 
 Run backend:
 
@@ -209,6 +211,7 @@ Notes:
 | POST | `/auth/register` | Register a user |
 | POST | `/auth/login` | Login and get JWT |
 | GET | `/auth/me` | Current authenticated user |
+| GET | `/health` | Liveness check |
 | POST | `/review/tree` | Fetch repo tree preview |
 | POST | `/review/file` | Fetch one file content |
 | POST | `/analyze` | Run full analysis and persist report |
@@ -239,8 +242,10 @@ git-analyse/
 |   |-- schemas/
 |   `-- services/
 |-- frontend/
+|-- tests/                 offline pytest suite
 |-- requirements.txt
-|-- PROJECT_DOCUMENTATION.md
+|-- requirements-dev.txt   pytest, httpx, ruff
+|-- .env.example
 `-- README.md
 ```
 
@@ -252,11 +257,22 @@ git-analyse/
 - findings are better grounded now, but still partly LLM-dependent
 - SQLite is still dev-only
 
+## Testing
+
+The test suite runs fully offline: no GitHub, LLM or Langfuse calls (the LLM is stubbed and the API runs against in-memory SQLite).
+
+```powershell
+pip install -r requirements-dev.txt
+ruff check .
+pytest
+```
+
+Covered: GitHub URL parsing, the production `JWT_SECRET` guard, password hashing and JWT expiry/forgery, the register/login/me API, agent routing, the repo tools, the schema-validated LLM retry loop, and the deterministic scoring in the synthesizer.
+
 ## CI
 
-GitHub Actions runs three checks on push / pull request:
+GitHub Actions runs three jobs on push to `main` and on every pull request:
 
-- backend dependency install + Python compile/import validation
-- frontend dependency install + production build
+- backend: install, compile, `ruff check`, import check, `pytest`
+- frontend: dependency install + production build
 - Docker image builds for backend and frontend
-

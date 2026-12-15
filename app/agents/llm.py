@@ -2,6 +2,8 @@ import os
 from typing import Optional
 # pyrefly: ignore [missing-import]
 from langfuse import observe
+
+import app.core.langfuse  # noqa: F401 - disables tracing when Langfuse keys are missing
 import requests
 
 from app.core.settings import get_settings

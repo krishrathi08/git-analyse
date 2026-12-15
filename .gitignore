@@ -2,6 +2,7 @@
 .python-version
 .env
 .env.*
+!.env.example
 
 __pycache__/
 *.py[cod]
@@ -28,5 +29,8 @@ build/
 .idea/
 .vscode/
 
-# Local tool state
-.claude/settings.local.json
+# Local tool state (Claude Code settings hold machine-specific paths)
+.claude/
+
+# Scratch output
+*.diff

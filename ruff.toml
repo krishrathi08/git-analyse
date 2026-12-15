@@ -1,0 +1,6 @@
+target-version = "py311"
+extend-exclude = ["frontend"]
+
+[lint]
+# Syntax errors + pyflakes (unused/undefined names). Widen once the codebase is cleaned up.
+select = ["E9", "F"]
